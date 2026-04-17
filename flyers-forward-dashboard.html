@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Philadelphia Flyers Forwards — 2025–26</title>
+<style>
+  :root {
+    --orange: #F74902;
+    --orange-dim: #c23a00;
+    --bg: #111214;
+    --surface: #1a1c1f;
+    --surface2: #222428;
+    --border: #2e3035;
+    --text: #e8eaf0;
+    --text-dim: #8a8f9a;
+    --tag-bg: #2a1a10;
+    --tag-border: #5c2800;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; min-height: 100vh; }
+
+  /* Header */
+  header { background: #0a0b0d; border-bottom: 2px solid var(--orange); padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 44px; height: 44px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #fff; flex-shrink: 0; }
+  header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+  header p { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  /* Controls */
+  .controls { padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 280px; }
+  .search-wrap input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 7px 10px 7px 32px; font-size: 13px; outline: none; }
+  .search-wrap input:focus { border-color: var(--orange); }
+  .search-wrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); opacity: 0.4; pointer-events: none; }
+
+  .pill-group { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--text-dim); transition: all 0.15s; white-space: nowrap; user-select: none; }
+  .pill:hover { border-color: var(--orange); color: var(--text); }
+  .pill.active { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 600; }
+
+  select.tag-filter { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 6px 10px; font-size: 12px; cursor: pointer; outline: none; }
+  select.tag-filter:focus { border-color: var(--orange); }
+
+  /* Presets */
+  .presets { padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; cursor: pointer; color: var(--text); text-align: center; transition: all 0.15s; }
+  .preset-btn:hover { border-color: var(--orange); }
+  .preset-btn.active { border-color: var(--orange); background: #2a1000; }
+  .preset-btn .pb-label { font-size: 13px; font-weight: 600; display: block; }
+  .preset-btn .pb-desc { font-size: 10px; color: var(--text-dim); display: block; margin-top: 2px; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; padding: 0 20px 20px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; min-width: 800px; }
+  thead th { background: var(--surface); border-bottom: 2px solid var(--border); color: var(--text-dim); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 10px; text-align: right; cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+  thead th:first-child { text-align: left; }
+  thead th.sort-asc::after { content: ' ↑'; color: var(--orange); }
+  thead th.sort-desc::after { content: ' ↓'; color: var(--orange); }
+  tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr.selected { background: #1e1008; border-left: 2px solid var(--orange); }
+  td { padding: 9px 10px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  td:first-child { text-align: left; }
+  .td-name { font-weight: 600; }
+  .td-num { font-size: 11px; color: var(--text-dim); margin-right: 4px; }
+
+  .tag-pill { display: inline-block; background: var(--tag-bg); border: 1px solid var(--tag-border); border-radius: 4px; padding: 1px 5px; font-size: 10px; color: #e08060; margin: 1px; white-space: nowrap; }
+
+  .opt-col { display: none; }
+  .show-expanded .opt-col { display: table-cell; }
+
+  .expand-toggle { margin-left: auto; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; color: var(--text-dim); cursor: pointer; }
+  .expand-toggle:hover { border-color: var(--orange); color: var(--text); }
+
+  /* Detail panel */
+  .panel-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 10; }
+  .panel-overlay.open { display: block; }
+  .detail-panel { position: fixed; top: 0; right: -420px; width: 420px; max-width: 100vw; height: 100vh; background: var(--surface); border-left: 2px solid var(--orange); padding: 0; overflow-y: auto; z-index: 11; transition: right 0.25s ease; }
+  .detail-panel.open { right: 0; }
+  .dp-header { background: #0a0b0d; padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .dp-close { background: none; border: none; color: var(--text-dim); font-size: 22px; cursor: pointer; line-height: 1; padding: 0; flex-shrink: 0; }
+  .dp-close:hover { color: var(--orange); }
+  .dp-name { font-size: 20px; font-weight: 700; }
+  .dp-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .dp-body { padding: 18px 20px; }
+  .dp-section { margin-bottom: 18px; }
+  .dp-section-title { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); margin-bottom: 8px; }
+  .dp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dp-stat { background: var(--surface2); border-radius: 6px; padding: 8px 10px; }
+  .dp-stat .dss-label { font-size: 10px; color: var(--text-dim); margin-bottom: 2px; }
+  .dp-stat .dss-val { font-size: 16px; font-weight: 700; }
+  .dp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dp-tag { background: var(--tag-bg); border: 1px solid var(--tag-border); border-radius: 6px; padding: 4px 9px; font-size: 12px; color: #e08060; }
+
+  .results-count { padding: 6px 20px 0; font-size: 12px; color: var(--text-dim); }
+
+  @media (max-width: 640px) {
+    .controls, .presets { padding: 10px 12px; }
+    .table-wrap { padding: 0 8px 16px; }
+    header { padding: 12px; }
+    header h1 { font-size: 15px; }
+    .detail-panel { width: 100vw; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">P</div>
+  <div>
+    <h1>Philadelphia Flyers Forwards</h1>
+    <p>2025–26 Regular Season · Situational Analytics</p>
+  </div>
+  <button class="expand-toggle" id="expandToggle" style="margin-left:auto" onclick="toggleExpanded()">Show More Columns</button>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search" placeholder="Search player…" oninput="applyFilters()">
+  </div>
+  <div class="pill-group" id="posFilter">
+    <span class="pill active" data-pos="">All</span>
+    <span class="pill" data-pos="C">C</span>
+    <span class="pill" data-pos="L">LW</span>
+    <span class="pill" data-pos="R">RW</span>
+  </div>
+  <select class="tag-filter" id="tagFilter" onchange="applyFilters()">
+    <option value="">All roles</option>
+  </select>
+</div>
+
+<div class="presets" id="presets">
+  <button class="preset-btn" data-preset="5v5" onclick="setPreset(this)">
+    <span class="pb-label">Best 5v5</span>
+    <span class="pb-desc">Sort by EV Goals → EV Pts</span>
+  </button>
+  <button class="preset-btn" data-preset="pp" onclick="setPreset(this)">
+    <span class="pb-label">Best PP</span>
+    <span class="pb-desc">Sort by PP Goals → PP Pts</span>
+  </button>
+  <button class="preset-btn" data-preset="pk" onclick="setPreset(this)">
+    <span class="pb-label">Best PK</span>
+    <span class="pb-desc">Sort by SH Goals → SH Pts</span>
+  </button>
+  <button class="preset-btn" data-preset="fo" onclick="setPreset(this)">
+    <span class="pb-label">Faceoffs</span>
+    <span class="pb-desc">Sort by FO Win %</span>
+  </button>
+  <button class="preset-btn" data-preset="phys" onclick="setPreset(this)">
+    <span class="pb-label">Physical</span>
+    <span class="pb-desc">Sort by Hits</span>
+  </button>
+  <button class="preset-btn" data-preset="shots" onclick="setPreset(this)">
+    <span class="pb-label">Shot Gen.</span>
+    <span class="pb-desc">Sort by Total Shots</span>
+  </button>
+</div>
+
+<div class="results-count" id="resultsCount"></div>
+
+<div class="table-wrap" id="tableWrap">
+  <table id="mainTable">
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="panel-overlay" id="overlay" onclick="closePanel()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="dp-header">
+    <div>
+      <div class="dp-name" id="dpName"></div>
+      <div class="dp-meta" id="dpMeta"></div>
+    </div>
+    <button class="dp-close" onclick="closePanel()">×</button>
+  </div>
+  <div class="dp-body" id="dpBody"></div>
+</div>
+
+<script>
+let allPlayers = [];
+let filtered = [];
+let sortKey = 'points';
+let sortDir = -1;
+let activePreset = null;
+let expandedCols = false;
+
+const COLS = [
+  { key: 'name',            label: 'Name',    align: 'left', fmt: p => `<span class="td-num">#${p.sweaterNumber ?? '—'}</span>${p.name}`, opt: false },
+  { key: 'position',        label: 'Pos',     fmt: p => p.position, opt: false },
+  { key: 'gamesPlayed',     label: 'GP',      opt: false },
+  { key: 'goals',           label: 'G',       opt: false },
+  { key: 'assists',         label: 'A',       opt: false },
+  { key: 'points',          label: 'P',       opt: false },
+  { key: 'evGoals',         label: 'EV G',    opt: false },
+  { key: 'evPoints',        label: 'EV P',    opt: false },
+  { key: 'ppGoals',         label: 'PP G',    opt: false },
+  { key: 'shGoals',         label: 'SH G',    opt: false },
+  { key: 'shots',           label: 'Shots',   opt: false },
+  { key: 'shootingPct',     label: 'Sh%',     fmt: p => p.shootingPct ? p.shootingPct.toFixed(1) : '—', opt: false },
+  { key: 'toiPerGameMinutes', label: 'TOI/G', fmt: p => p.toiPerGameMinutes ? p.toiPerGameMinutes.toFixed(2) : '—', opt: false },
+  { key: 'faceoffWinPct',   label: 'FO%',     fmt: p => p.faceoffWinPct ? (p.faceoffWinPct * 100).toFixed(1) + '%' : '—', opt: false },
+  { key: 'roleTags',        label: 'Tags',    fmt: p => p.roleTags.map(t => `<span class="tag-pill">${t}</span>`).join(''), sortable: false, opt: false },
+  { key: 'hits',            label: 'Hits',    opt: true },
+  { key: 'takeaways',       label: 'TK',      opt: true },
+  { key: 'giveaways',       label: 'GV',      opt: true },
+  { key: 'ozFaceoffWinPct', label: 'OZ FO%',  fmt: p => p.ozFaceoffWinPct ? (p.ozFaceoffWinPct * 100).toFixed(1) + '%' : '—', opt: true },
+  { key: 'dzFaceoffWinPct', label: 'DZ FO%',  fmt: p => p.dzFaceoffWinPct ? (p.dzFaceoffWinPct * 100).toFixed(1) + '%' : '—', opt: true },
+  { key: 'nzFaceoffWinPct', label: 'NZ FO%',  fmt: p => p.nzFaceoffWinPct ? (p.nzFaceoffWinPct * 100).toFixed(1) + '%' : '—', opt: true },
+  { key: 'totalShotAttempts', label: 'SA Tot', opt: true },
+];
+
+const PRESETS = {
+  '5v5':  { keys: ['evGoals', 'evPoints'] },
+  'pp':   { keys: ['ppGoals', 'ppPoints'] },
+  'pk':   { keys: ['shGoals', 'shPoints'] },
+  'fo':   { keys: ['faceoffWinPct'] },
+  'phys': { keys: ['hits'] },
+  'shots':{ keys: ['shots'] },
+};
+
+const ALL_TAGS = [
+  'pp_specialist','ev_scorer','pk_threat','faceoff_center','physical_forward',
+  'shot_volume','two_way_center','top_line_driver','depth_forward','small_sample'
+];
+
+async function init() {
+  try {
+    const res = await fetch('./output/flyers_forwards_2025_26.json');
+    allPlayers = await res.json();
+  } catch(e) {
+    document.getElementById('resultsCount').textContent = 'Error loading data. Serve this file over HTTP (e.g. npx serve .).';
+    return;
+  }
+
+  // Populate tag filter
+  const sel = document.getElementById('tagFilter');
+  ALL_TAGS.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t.replace(/_/g, ' ');
+    sel.appendChild(o);
+  });
+
+  // Position filter pills
+  document.getElementById('posFilter').addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    document.querySelectorAll('#posFilter .pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    applyFilters();
+  });
+
+  renderHead();
+  applyFilters();
+}
+
+function renderHead() {
+  const thead = document.getElementById('thead');
+  thead.innerHTML = '<tr>' + COLS.map(col => {
+    const cls = [
+      col.opt ? 'opt-col' : '',
+      sortKey === col.key ? (sortDir < 0 ? 'sort-desc' : 'sort-asc') : ''
+    ].filter(Boolean).join(' ');
+    const sortable = col.sortable !== false;
+    return `<th class="${cls}" ${sortable ? `onclick="sortBy('${col.key}')"` : ''}>${col.label}</th>`;
+  }).join('') + '</tr>';
+}
+
+function renderBody() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = filtered.map((p, i) =>
+    `<tr onclick="openPanel(${i})" data-idx="${i}">` +
+    COLS.map(col => {
+      const val = col.fmt ? col.fmt(p) : (p[col.key] ?? '—');
+      const cls = [col.opt ? 'opt-col' : '', col.align === 'left' ? 'td-name' : ''].filter(Boolean).join(' ');
+      return `<td class="${cls}">${val}</td>`;
+    }).join('') +
+    '</tr>'
+  ).join('');
+  document.getElementById('resultsCount').textContent = `${filtered.length} forward${filtered.length !== 1 ? 's' : ''}`;
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const pos = document.querySelector('#posFilter .pill.active')?.dataset.pos ?? '';
+  const tag = document.getElementById('tagFilter').value;
+
+  filtered = allPlayers.filter(p => {
+    if (q && !p.name.toLowerCase().includes(q)) return false;
+    if (pos && p.position !== pos) return false;
+    if (tag && !p.roleTags.includes(tag)) return false;
+    return true;
+  });
+
+  sortFiltered();
+  renderBody();
+}
+
+function sortBy(key) {
+  if (sortKey === key) { sortDir *= -1; }
+  else { sortKey = key; sortDir = -1; }
+  activePreset = null;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  renderHead();
+  sortFiltered();
+  renderBody();
+}
+
+function sortFiltered() {
+  if (activePreset) {
+    const keys = PRESETS[activePreset].keys;
+    filtered.sort((a, b) => {
+      for (const k of keys) {
+        const diff = (b[k] ?? 0) - (a[k] ?? 0);
+        if (diff !== 0) return diff;
+      }
+      return 0;
+    });
+  } else {
+    filtered.sort((a, b) => {
+      const av = typeof a[sortKey] === 'string' ? a[sortKey] : (a[sortKey] ?? 0);
+      const bv = typeof b[sortKey] === 'string' ? b[sortKey] : (b[sortKey] ?? 0);
+      if (typeof av === 'string') return sortDir * av.localeCompare(bv);
+      return sortDir * ((bv) - (av));
+    });
+  }
+}
+
+function setPreset(btn) {
+  const preset = btn.dataset.preset;
+  activePreset = activePreset === preset ? null : preset;
+  sortKey = null;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  if (activePreset) btn.classList.add('active');
+  renderHead();
+  sortFiltered();
+  renderBody();
+}
+
+function toggleExpanded() {
+  expandedCols = !expandedCols;
+  const wrap = document.getElementById('tableWrap');
+  wrap.classList.toggle('show-expanded', expandedCols);
+  document.getElementById('expandToggle').textContent = expandedCols ? 'Hide Extra Columns' : 'Show More Columns';
+}
+
+function openPanel(idx) {
+  const p = filtered[idx];
+  document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
+  document.querySelector(`tbody tr[data-idx="${idx}"]`)?.classList.add('selected');
+
+  document.getElementById('dpName').textContent = p.name;
+  document.getElementById('dpMeta').textContent =
+    `#${p.sweaterNumber ?? '—'} · ${posLabel(p.position)} · Shoots ${p.shoots} · ${p.gamesPlayed} GP`;
+
+  document.getElementById('dpBody').innerHTML = `
+    <div class="dp-section">
+      <div class="dp-section-title">Role Tags</div>
+      <div class="dp-tags">${p.roleTags.map(t => `<span class="dp-tag">${t.replace(/_/g, ' ')}</span>`).join('') || '<span style="color:var(--text-dim)">None</span>'}</div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Overall</div>
+      <div class="dp-grid">
+        ${stat('Goals', p.goals)} ${stat('Assists', p.assists)}
+        ${stat('Points', p.points)} ${stat('TOI/G', p.toiPerGameMinutes ? p.toiPerGameMinutes.toFixed(2) + ' min' : '—')}
+        ${stat('Shots', p.shots)} ${stat('Sh%', p.shootingPct ? p.shootingPct.toFixed(1) + '%' : '—')}
+      </div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Situational Scoring</div>
+      <div class="dp-grid">
+        ${stat('EV Goals', p.evGoals)} ${stat('EV Points', p.evPoints)}
+        ${stat('PP Goals', p.ppGoals)} ${stat('PP Points', p.ppPoints)}
+        ${stat('SH Goals', p.shGoals)} ${stat('SH Points', p.shPoints)}
+      </div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Faceoffs</div>
+      <div class="dp-grid">
+        ${stat('FO Win%', p.faceoffWinPct ? (p.faceoffWinPct * 100).toFixed(1) + '%' : '—')}
+        ${stat('OZ FO Win%', p.ozFaceoffWinPct ? (p.ozFaceoffWinPct * 100).toFixed(1) + '%' : '—')}
+        ${stat('DZ FO Win%', p.dzFaceoffWinPct ? (p.dzFaceoffWinPct * 100).toFixed(1) + '%' : '—')}
+        ${stat('NZ FO Win%', p.nzFaceoffWinPct ? (p.nzFaceoffWinPct * 100).toFixed(1) + '%' : '—')}
+        ${stat('EV FO Won', p.evFaceoffsWon)} ${stat('EV FO Lost', p.evFaceoffsLost)}
+        ${stat('PP FO Won', p.ppFaceoffsWon)} ${stat('PP FO Lost', p.ppFaceoffsLost)}
+        ${stat('SH FO Won', p.shFaceoffsWon)} ${stat('SH FO Lost', p.shFaceoffsLost)}
+      </div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-section-title">Physical / Pressure</div>
+      <div class="dp-grid">
+        ${stat('Hits', p.hits)} ${stat('Blocked Shots', p.blockedShots)}
+        ${stat('Takeaways', p.takeaways)} ${stat('Giveaways', p.giveaways)}
+        ${stat('Total Shot Attempts', p.totalShotAttempts, true)}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function stat(label, val, wide = false) {
+  return `<div class="dp-stat"${wide ? ' style="grid-column:span 2"' : ''}>
+    <div class="dss-label">${label}</div>
+    <div class="dss-val">${val ?? '—'}</div>
+  </div>`;
+}
+
+function posLabel(pos) {
+  return pos === 'C' ? 'Center' : pos === 'L' ? 'Left Wing' : pos === 'R' ? 'Right Wing' : pos;
+}
+
+function closePanel() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('detailPanel').classList.remove('open');
+  document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+init();
+</script>
+</body>
+</html>
